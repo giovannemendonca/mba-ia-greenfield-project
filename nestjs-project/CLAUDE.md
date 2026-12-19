@@ -158,6 +158,18 @@ NestJS with standard module structure. Source lives in `src/`, compiled output i
 - Each domain feature gets its own module (e.g., `UsersModule`, `VideosModule`) registered in `AppModule`
 - Controllers handle HTTP routing; Services hold business logic; both are scoped to their module
 
+### Módulo de vídeos (fase 03)
+
+Upload de até 10GB sem passar os bytes pela API: o cliente envia as partes direto ao MinIO por URLs presigned (multipart). Decisões em `docs/decisions/technical-decisions-phase-03-videos.md`; plano em `docs/phases/phase-03-videos/`.
+
+- `src/videos/` — `VideosController`, `VideosService`, entidade `videos` (migration `CreateVideos`), DTOs e `public-id.util.ts` (`public_id` base62 de 11 caracteres, único).
+- Rotas: `POST /videos` (rascunho), `POST /videos/:id/upload` (inicia multipart), `POST /videos/:id/upload/parts` (URLs das partes), `POST /videos/:id/upload/complete` (finaliza, vai para `processing`, enfileira), `GET /videos/:publicId` e `GET /videos/:publicId/download` (públicas; só `ready`, senão `VIDEO_NOT_FOUND`).
+- Status: `draft → uploading → processing → ready | failed`. Upload e leitura pública exigem dono ou `ready`, conforme a Authorization Matrix do plano.
+- `src/storage/` — `StorageService` sobre S3 (MinIO em dev). `S3_ENDPOINT` para operações server-side; `S3_PUBLIC_ENDPOINT` só para assinar URLs que o navegador usa.
+- `src/video-queue/` — fila BullMQ `video-processing`, job `process-video` com `{ videoId }`, `attempts: 3`, backoff exponencial de 5s.
+- `src/video-processing/` + `src/worker.ts` — processo `video-worker` (mesma imagem da API, entrypoint do worker). Consome a fila, roda `ffprobe`/`ffmpeg` via `spawn` (sem shell) e grava duração, resolução e thumbnail.
+- Serviços novos no `compose.yaml`: `minio`, `minio-init`, `redis`, `video-worker`.
+
 ## Code Conventions
 
 - **TypeScript:** `nodenext` module resolution, `ES2023` target, `strictNullChecks` on, `noImplicitAny` off
