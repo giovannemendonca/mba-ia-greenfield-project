@@ -12,7 +12,7 @@ This is a monorepo with two main areas:
 
 - `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
 - `docs/` — Project documentation, architecture diagrams, and planning.
-- `next-frontend/` (Next.js) — not yet initialized
+- `next-frontend/` — Frontend (Next.js 16, App Router) with auth screens and BFF route handlers
 
 ## Architecture (C4 Container Diagram)
 
@@ -20,10 +20,10 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
 - **Frontend** (Next.js) → calls API via REST, streams from Object Storage
 - **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
-- **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
+- **Video Worker** (FFmpeg, separate process from the API: `nestjs-project/src/worker.ts`) → consumes jobs from the queue, probes metadata with `ffprobe`, generates thumbnails with `ffmpeg`, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
-- **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Object Storage** (S3/MinIO) → video files and thumbnails. Clients upload video parts with presigned multipart URLs and stream/download with presigned GET URLs, so video bytes never pass through the API
+- **Message Queue** (BullMQ on Redis) → video processing job queue. Decision recorded in `docs/decisions/technical-decisions-video-upload.md` (TD-01)
 - **Email Service** (SMTP) → account confirmation and password recovery
 
 ## Docker Networking
@@ -36,6 +36,8 @@ Inside a container, `localhost` refers to the container itself, not the host mac
 - **Wrong:** `DB_HOST=localhost`
 
 This applies to all environment variables, configuration files, and code that references service hosts.
+
+**Single documented exception — browser-facing storage URL.** Presigned MinIO URLs are opened by the **browser**, not by a container, so they must be signed for the host port the browser can reach. `S3_PUBLIC_ENDPOINT=http://localhost:10000` is the only place `localhost` is allowed. Server-side code (API and worker) uses `S3_ENDPOINT=http://minio:9000` exclusively. Tests that run inside a container set `S3_PUBLIC_ENDPOINT` to the internal endpoint for the same reason.
 
 ## Working Principles
 

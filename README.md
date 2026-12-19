@@ -45,9 +45,9 @@ O projeto é um monorepo baseado em containers Docker. Cada subprojeto sobe sua 
 - **API** (NestJS 11) — regras de negócio, autenticação (JWT + refresh token rotation), envio de e-mails e acesso ao banco.
 - **Database** (PostgreSQL 17) — usuários, canais e tokens de autenticação.
 - **Email Service** (Mailpit) — captura os e-mails transacionais (confirmação de conta e recuperação de senha) em uma UI local.
-- **Video Worker** (FFmpeg) — processamento de vídeos *(planejado — Fase 03)*.
-- **Object Storage** (S3/MinIO) — arquivos de vídeo e thumbnails *(planejado — Fase 03)*.
-- **Message Queue** — fila de processamento de vídeos *(planejado — Fase 03)*.
+- **Video Worker** (FFmpeg) — processa vídeos da fila: metadados via `ffprobe` e thumbnail via `ffmpeg` *(Fase 03)*.
+- **Object Storage** (S3/MinIO) — arquivos de vídeo e thumbnails; upload e streaming por URLs presigned, sem passar os bytes pela API *(Fase 03)*.
+- **Message Queue** (BullMQ sobre Redis) — fila de processamento de vídeos *(Fase 03, decisão em `docs/decisions/technical-decisions-video-upload.md`)*.
 
 O diagrama de arquitetura completo (C4) está em `docs/diagrams/software-arch.mermaid`.
 
@@ -60,7 +60,7 @@ Os dois subprojetos têm stacks Docker **separadas**. Suba primeiro o backend, r
 ```bash
 cd nestjs-project
 
-# Sobe API, banco e Mailpit
+# Sobe API, worker de vídeos, banco, Redis, MinIO e Mailpit
 docker compose up -d
 
 # Instala dependências (apenas na primeira vez)
@@ -77,10 +77,14 @@ Serviços disponíveis:
 
 | Serviço | URL / Porta |
 |---------|-------------|
-| API NestJS | http://localhost:3000 |
-| PostgreSQL | `localhost:5432` (db/user/senha: `streamtube`) |
-| Mailpit (UI de e-mails) | http://localhost:8025 |
-| Swagger (opcional) | http://localhost:3000/api/docs — habilite com `SWAGGER_ENABLED=true` |
+| API NestJS | http://localhost:4000 |
+| PostgreSQL | `localhost:6432` (db/user/senha: `streamtube`) |
+| Mailpit (UI de e-mails) | http://localhost:9025 |
+| MinIO (API S3 / console) | http://localhost:10000 / http://localhost:10001 (`streamtube` / `streamtube-secret`) |
+| Redis (fila BullMQ) | `localhost:7379` |
+| Swagger (opcional) | http://localhost:4000/api/docs — habilite com `SWAGGER_ENABLED=true` |
+
+As portas do host são a padrão + 1000 para não colidir com outros ambientes locais (como o do desafio 12).
 
 ### 2. Frontend (Next.js)
 

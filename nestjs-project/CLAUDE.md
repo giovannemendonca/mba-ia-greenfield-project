@@ -13,6 +13,8 @@ docker compose ps   # all services must show status "running"
 Then verify each infrastructure service is actually ready to accept connections — not just running:
 
 - **PostgreSQL:** `docker compose exec db pg_isready -U streamtube` — expect `accepting connections`
+- **Redis:** `docker compose exec redis redis-cli ping` — expect `PONG`
+- **MinIO:** `curl -s http://localhost:10000/minio/health/live` — expect HTTP 200
 
 Only start the NestJS dev server (`npm run start:dev`) when the user **explicitly** asks to run the application — never as part of "start the environment".
 
@@ -31,15 +33,21 @@ docker compose exec nestjs-api npm install
 docker compose exec nestjs-api npm run start:dev
 ```
 
-Services:
-- `nestjs-api` — NestJS API, port `3000`
-- `db` — PostgreSQL 17, port `5432`, database `streamtube`, user/password `streamtube`
+Services (host ports are the container default + 1000, so they do not collide with other local stacks such as the desafio 12 environment):
+- `nestjs-api` — NestJS API, host port `4000` (container `3000`)
+- `video-worker` — FFmpeg worker process consuming the video queue (no HTTP port)
+- `db` — PostgreSQL 17, host port `6432` (container `5432`), database `streamtube`, user/password `streamtube`
+- `redis` — Redis 7 (BullMQ queue), host port `7379` (container `6379`)
+- `minio` — MinIO (S3-compatible object storage), API host port `10000`, console `10001`, bucket `streamtube-media`
+- `mailpit` — SMTP host port `2025` (container `1025`), UI `9025` (container `8025`)
+
+Inside the Compose network, services always talk to each other by service name (`db`, `redis`, `minio`). `localhost:10000` is used **only** in `S3_PUBLIC_ENDPOINT`, which signs presigned URLs that the **browser** uses to upload and stream. It is never used by server-side code.
 
 All verification and teardown commands run on the **host machine**:
 
 ```bash
 # Verify NestJS is running (expect 200 + "Hello World!")
-curl http://localhost:3000
+curl http://localhost:4000
 
 # Verify PostgreSQL is ready (runs inside the db container)
 docker compose exec db pg_isready -U streamtube
@@ -60,6 +68,7 @@ docker compose down
 
 ```bash
 npm run start:dev                        # Dev server with hot-reload
+npm run start:worker:dev                 # Video worker (BullMQ consumer + FFmpeg), hot-reload; runs as the video-worker service
 npm run build                            # Compile to dist/
 npm run start:prod                       # Run compiled build
 
