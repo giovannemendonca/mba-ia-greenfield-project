@@ -23,7 +23,7 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 - **Video Worker** (FFmpeg, separate process from the API: `nestjs-project/src/worker.ts`) → consumes jobs from the queue, probes metadata with `ffprobe`, generates thumbnails with `ffmpeg`, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails. Clients upload video parts with presigned multipart URLs and stream/download with presigned GET URLs, so video bytes never pass through the API
-- **Message Queue** (BullMQ on Redis) → video processing job queue. Decision recorded in `docs/decisions/technical-decisions-video-upload.md` (TD-01)
+- **Message Queue** (BullMQ on Redis) → video processing job queue. Decision recorded in `docs/decisions/technical-decisions-phase-03-videos.md` (TD-01)
 - **Email Service** (SMTP) → account confirmation and password recovery
 
 ## Docker Networking

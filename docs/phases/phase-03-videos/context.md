@@ -1,15 +1,15 @@
 ---
 kind: phase
-name: phase-03-video-upload
+name: phase-03-videos
 sources_mtime:
   docs/project-plan.md: "2026-12-19T10:32:48.228625298-03:00"
-  docs/decisions/technical-decisions-video-upload.md: "2026-12-19T10:34:12.402319254-03:00"
+  docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-19T10:34:12.402319254-03:00"
   CLAUDE.md: "2026-12-19T10:34:43.543041483-03:00"
   nestjs-project/CLAUDE.md: "2026-12-19T10:34:43.603351343-03:00"
   .claude/skills/testing-guide-nestjs-project/SKILL.md: "2026-12-19T10:32:48.164627288-03:00"
 ---
 
-# phase-03-video-upload — Context
+# phase-03-videos — Context
 
 ## Scope
 
@@ -54,7 +54,7 @@ sources_mtime:
 
 _Source files:_
 
-- video-upload — `docs/decisions/technical-decisions-video-upload.md` (scope_type: phase)
+- video-upload — `docs/decisions/technical-decisions-phase-03-videos.md` (scope_type: phase)
 
 ## Decisions Detail
 

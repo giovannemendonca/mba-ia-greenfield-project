@@ -47,7 +47,7 @@ O projeto é um monorepo baseado em containers Docker. Cada subprojeto sobe sua 
 - **Email Service** (Mailpit) — captura os e-mails transacionais (confirmação de conta e recuperação de senha) em uma UI local.
 - **Video Worker** (FFmpeg) — processa vídeos da fila: metadados via `ffprobe` e thumbnail via `ffmpeg` *(Fase 03)*.
 - **Object Storage** (S3/MinIO) — arquivos de vídeo e thumbnails; upload e streaming por URLs presigned, sem passar os bytes pela API *(Fase 03)*.
-- **Message Queue** (BullMQ sobre Redis) — fila de processamento de vídeos *(Fase 03, decisão em `docs/decisions/technical-decisions-video-upload.md`)*.
+- **Message Queue** (BullMQ sobre Redis) — fila de processamento de vídeos *(Fase 03, decisão em `docs/decisions/technical-decisions-phase-03-videos.md`)*.
 
 O diagrama de arquitetura completo (C4) está em `docs/diagrams/software-arch.mermaid`.
 

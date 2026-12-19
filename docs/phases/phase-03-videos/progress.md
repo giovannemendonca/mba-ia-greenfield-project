@@ -1,10 +1,10 @@
 ---
 kind: phase
-name: phase-03-video-upload
+name: phase-03-videos
 status: in-progress
 ---
 
-# progress — phase-03-video-upload
+# progress — phase-03-videos
 
 | Step | Descrição | Status |
 |------|-----------|--------|

@@ -1,6 +1,6 @@
 ---
 kind: phase
-name: phase-03-video-upload
+name: phase-03-videos
 status: clean
 issue_count: 0
 issues:
@@ -22,9 +22,9 @@ issues:
     resolved_by: "transicao de estado do video no banco; processor ignora job se status != processing"
 ---
 
-# validation — phase-03-video-upload
+# validation — phase-03-videos
 
-Validacao executada manualmente nesta sessao sobre `context.md` e `docs/decisions/technical-decisions-video-upload.md`. Todos os issues acima foram resolvidos antes da construcao do plano.
+Validacao executada manualmente nesta sessao sobre `context.md` e `docs/decisions/technical-decisions-phase-03-videos.md`. Todos os issues acima foram resolvidos antes da construcao do plano.
 
 ## Findings
 
