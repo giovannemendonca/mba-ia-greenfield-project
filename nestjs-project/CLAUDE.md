@@ -35,7 +35,7 @@ docker compose exec nestjs-api npm run start:dev
 
 Services (host ports are the container default + 1000, so they do not collide with other local stacks such as the desafio 12 environment):
 - `nestjs-api` — NestJS API, host port `4000` (container `3000`)
-- `video-worker` — FFmpeg worker process consuming the video queue (no HTTP port)
+- `video-worker` — FFmpeg worker process consuming the video queue (no HTTP port). On a fresh clone it waits for the first `npm install` (above) before starting
 - `db` — PostgreSQL 17, host port `6432` (container `5432`), database `streamtube`, user/password `streamtube`
 - `redis` — Redis 7 (BullMQ queue), host port `7379` (container `6379`)
 - `minio` — MinIO (S3-compatible object storage), API host port `10000`, console `10001`, bucket `streamtube-media`

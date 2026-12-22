@@ -42,7 +42,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    command: npm run start:worker:dev
+    # Waits for the first `npm install` (run through nestjs-api) before starting.
+    command: sh -c "until [ -f node_modules/.package-lock.json ]; do echo 'video-worker waiting for npm install'; sleep 5; done; exec npm run start:worker:dev"
     volumes:
       - .:/home/node/app
     environment:

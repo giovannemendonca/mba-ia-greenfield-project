@@ -7,6 +7,7 @@ import appConfig from './config/app.config';
 import authConfig from './config/auth.config';
 import mailConfig from './config/mail.config';
 import swaggerConfig from './config/swagger.config';
+import { UsersModule } from './users/users.module';
 import { VideoProcessingModule } from './video-processing/video-processing.module';
 
 /** Root module of the video-worker process: no HTTP server, only queue consumers. */
@@ -32,6 +33,8 @@ import { VideoProcessingModule } from './video-processing/video-processing.modul
         synchronize: false,
       }),
     }),
+    // Video -> User -> Channel: the worker has no AppModule to register them.
+    UsersModule,
     VideoProcessingModule,
   ],
 })
